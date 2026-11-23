@@ -13,4 +13,7 @@
 // Höchstens 32 Einträge (ein Bit pro Eintrag in der Task-Notification).
 
 TABLE_ENTRY(drive_cmd,   DriveCmd,   "Soll: Fahren + Lenken (Schreiber: Kommunikation/RC)")
-TABLE_ENTRY(drive_state, DriveState, "Ist: VESC-Telemetrie + Lenkung (Schreiber: task_drivetrain)")
+TABLE_ENTRY(drive_state, DriveState, "Ist: Geschwindigkeit, VESC-Telemetrie, Lenkung (Schreiber: task_drivetrain)")
+TABLE_ENTRY(light_cmd,   LightCmd,   "Soll: Beleuchtung (Schreiber: Kommunikation)")
+TABLE_ENTRY(imu,         Imu,        "Ist: Drehrate, Beschleunigung, Lage (Schreiber: IMU-Task)")
+TABLE_ENTRY(remote,      Remote,     "Ist: RC-Zustand und Betriebsart (Schreiber: RC-Task)")

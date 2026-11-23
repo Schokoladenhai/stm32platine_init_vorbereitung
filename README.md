@@ -101,7 +101,7 @@ Nach dem Verbinden einmal Enter drücken.
 > vesc servo 1520 2000   # Lenkservo 2 s auf 1520 µs (Werte <= 2 gelten als Position 0..1)
 > vesc status            # Drehzahl, Ströme, Spannung, Temperaturen
 > table                  # alle Tabelleneinträge mit Alter, Schreiber und Inhalt
-> table set drive_cmd 2000 -0.2   # Fahrbefehl eintragen (nur zum Testen)
+> table set drive_cmd 1.5 -0.2    # Fahrbefehl eintragen (m/s, Lenkung) (nur zum Testen)
 > table bench            # wie lange get/set dauern
 ```
 
@@ -115,7 +115,7 @@ Tasks reden nicht direkt miteinander, sondern über die Tabelle in `table/`:
 
 ```cpp
 // Schreiber (genau eine Task pro Eintrag)
-table::set<table::Id::drive_cmd>({2000.0f, -0.2f});  // erpm, steering
+table::set<table::Id::drive_cmd>({1.5f, -0.2f});  // speed_mps, steering
 
 // Leser (beliebig viele Tasks), bekommen eine Kopie mit Zeitstempel und Gültig-Flag
 const auto e = table::get<table::Id::drive_cmd>();

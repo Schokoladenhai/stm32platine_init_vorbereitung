@@ -15,17 +15,35 @@ using shell::fixed;
 
 void show(const table::DriveCmd& v) {
     char a[16], b[16];
-    shell::print("    erpm %s, steering %s", fixed(a, sizeof a, v.erpm, 0), fixed(b, sizeof b, v.steering, 3));
+    shell::print("    speed %s m/s, steering %s", fixed(a, sizeof a, v.speed_mps, 2),
+                 fixed(b, sizeof b, v.steering, 3));
 }
 
 void show(const table::DriveState& v) {
     char a[16], b[16], c[16];
+    shell::print("    speed %s m/s", fixed(c, sizeof c, v.speed_mps, 2));
     shell::print("    erpm %ld, strom %s A, duty %s", static_cast<long>(v.erpm), fixed(a, sizeof a, v.current_a, 1),
                  fixed(b, sizeof b, v.duty, 3));
     shell::print("    akku %s V / %s A, FET %s C", fixed(a, sizeof a, v.voltage_in_v, 1),
                  fixed(b, sizeof b, v.current_in_a, 1), fixed(c, sizeof c, v.temp_fet_c, 1));
     shell::print("    motor %s C, tacho %ld, steering %s, vesc %s", fixed(a, sizeof a, v.temp_motor_c, 1),
                  static_cast<long>(v.tacho), fixed(b, sizeof b, v.steering, 3), v.vesc_online ? "online" : "offline");
+}
+
+void show(const table::LightCmd& v) { shell::print("    lights 0x%02X", v.lights); }
+
+void show(const table::Imu& v) {
+    char a[16], b[16], c[16], d[16];
+    shell::print("    gyro  %s %s %s rad/s", fixed(a, sizeof a, v.gyro_rps.x, 3), fixed(b, sizeof b, v.gyro_rps.y, 3),
+                 fixed(c, sizeof c, v.gyro_rps.z, 3));
+    shell::print("    accel %s %s %s m/s2", fixed(a, sizeof a, v.accel_mps2.x, 2), fixed(b, sizeof b, v.accel_mps2.y, 2),
+                 fixed(c, sizeof c, v.accel_mps2.z, 2));
+    shell::print("    quat  %s %s %s %s", fixed(a, sizeof a, v.orientation.x, 3), fixed(b, sizeof b, v.orientation.y, 3),
+                 fixed(c, sizeof c, v.orientation.z, 3), fixed(d, sizeof d, v.orientation.w, 3));
+}
+
+void show(const table::Remote& v) {
+    shell::print("    rc_state %u, drive_mode %u", static_cast<unsigned>(v.rc_state), static_cast<unsigned>(v.drive_mode));
 }
 
 template <table::Id id>
@@ -61,8 +79,8 @@ bool parse_float(const char* text, float& value) {
 // es keinen anderen Schreiber, im normalen Build gibt es diese Shell nicht.
 void set_drive_cmd(int argc, char** argv) {
     table::DriveCmd cmd;
-    if (argc != 5 || !parse_float(argv[3], cmd.erpm) || !parse_float(argv[4], cmd.steering)) {
-        shell::err("Aufruf: table set drive_cmd <erpm> <steering -1..1>");
+    if (argc != 5 || !parse_float(argv[3], cmd.speed_mps) || !parse_float(argv[4], cmd.steering)) {
+        shell::err("Aufruf: table set drive_cmd <m/s> <steering -1..1>");
         return;
     }
     table::set<table::Id::drive_cmd>(cmd);
@@ -108,12 +126,12 @@ void cmd_table(int argc, char** argv) {
     } else if (std::strcmp(sub, "bench") == 0) {
         bench();
     } else {
-        shell::err("Aufruf: table [list] | set drive_cmd <erpm> <steering> | bench");
+        shell::err("Aufruf: table [list] | set drive_cmd <m/s> <steering> | bench");
     }
 }
 
 const shell::Command commands[] = {
-    {"table", "table [list] | set drive_cmd <erpm> <steering> | bench", cmd_table},
+    {"table", "table [list] | set drive_cmd <m/s> <steering> | bench", cmd_table},
 };
 
 }  // namespace

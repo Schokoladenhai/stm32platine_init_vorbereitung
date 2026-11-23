@@ -7,11 +7,11 @@
 // direkt auf.
 //
 //   // Schreiber (genau eine Task pro Eintrag)
-//   table::set<table::Id::drive_cmd>({2000.0f, -0.2f});  // erpm, steering
+//   table::set<table::Id::drive_cmd>({1.5f, -0.2f});  // speed_mps, steering
 //
 //   // Leser (beliebig viele Tasks)
 //   const auto e = table::get<table::Id::drive_cmd>();   // Kopie, kein Zeiger in die Tabelle
-//   if (e.fresh(100)) { ... e.value.erpm ... }   // gültig und höchstens 100 ms alt
+//   if (e.fresh(100)) { ... e.value.speed_mps ... }   // gültig und höchstens 100 ms alt
 //
 // Die Einträge stehen in table_entries.def, ihre Typen in table_types.hpp.
 //
